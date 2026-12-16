@@ -1,0 +1,38 @@
+[
+  {
+    "id": "proj-1",
+    "topic": "Projectile Motion",
+    "difficulty": "Foundational",
+    "question": "A ball is launched from level ground at v0 = 20 m/s and angle 30 degrees (g = 9.81 m/s^2). What is its approximate horizontal range?",
+    "options": ["20.4 m", "35.3 m", "40.8 m", "10.2 m"],
+    "answer_index": 1,
+    "explanation": "Using R = (v0^2 * sin(2*theta)) / g: R = (400 * sin(60 deg)) / 9.81 = (400 * 0.8660) / 9.81 ≈ 35.3 m."
+  },
+  {
+    "id": "proj-2",
+    "topic": "Projectile Motion",
+    "difficulty": "Olympiad",
+    "question": "Ignoring air resistance, at what launch angle above horizontal is horizontal range equal to maximum height for a projectile launched from y0 = 0?",
+    "options": ["45 degrees", "arctan(4) ≈ 76.0 degrees", "60 degrees", "arctan(2) ≈ 63.4 degrees"],
+    "answer_index": 1,
+    "explanation": "Range R = (v0^2 * sin(2*theta))/g and Max Height H = (v0^2 * sin^2(theta))/(2*g). Setting R = H gives 2*sin(theta)*cos(theta) = sin^2(theta)/2 => tan(theta) = 4 => theta ≈ 75.96 degrees."
+  },
+  {
+    "id": "waves-1",
+    "topic": "Waves & Oscillations",
+    "difficulty": "Foundational",
+    "question": "If the frequency of a simple harmonic oscillator doubles while amplitude stays constant, what happens to its maximum speed v_max = A * omega?",
+    "options": ["Remains unchanged", "Doubles", "Quadruples", "Halves"],
+    "answer_index": 1,
+    "explanation": "Angular frequency omega = 2*pi*f doubles when frequency f doubles. Since v_max = A * omega, maximum speed also doubles."
+  },
+  {
+    "id": "waves-2",
+    "topic": "Waves & Oscillations",
+    "difficulty": "Olympiad",
+    "question": "Two waves of equal amplitude A and frequencies 440 Hz and 444 Hz superpose. How many loud beats per second are heard?",
+    "options": ["2 beats/s", "4 beats/s", "884 beats/s", "442 beats/s"],
+    "answer_index": 1,
+    "explanation": "Beat frequency equals |f1 - f2| = |440 - 444| = 4 Hz (4 intensity maxima per second)."
+  }
+]
