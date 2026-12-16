@@ -16,9 +16,13 @@ python -m venv venv
 # macOS/Linux: source venv/bin/activate
 
 pip install -r requirements.txt
+
 cp .env.example .env
+
 # Add your GEMINI_API_KEY inside .env
 
 pytest
 streamlit run app.py
 ```
+## Live Demo
+Launch **PhysicsAI Rwanda** in your browser: https://physicsai-rwanda-lf8s75ykhh2ompxlwmu8yu.streamlit.app
