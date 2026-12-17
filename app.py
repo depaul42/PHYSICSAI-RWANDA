@@ -4,8 +4,6 @@ from dotenv import load_dotenv
 import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
-from physics_engine.nuclear_decay import simulate_decay, plot_decay
-
 
 from ai_tutor import ask_physics_tutor
 from physics_engine import (
@@ -16,6 +14,7 @@ from physics_engine import (
     simulate_wave_superposition,
     solve_symbolic_derivative,
 )
+from physics_engine.nuclear_decay import plot_decay, simulate_decay
 
 load_dotenv()
 
@@ -216,49 +215,52 @@ elif mode == "Physics Challenges":
                     else:
                         correct_text = prob["options"][prob["answer_index"]]
                         st.error(f"Not quite. Correct answer: {correct_text}")
-                    st.info(prob["explanation"])  
-                    
-        elif mode == "Radioactive Decay":
-            st.header("Radioactive Decay & Half-Life Simulator")
-            st.caption("Explore exponential decay N(t), half-life T₁/₂, and sample activity A(t) = λN(t).")
+                    st.info(prob["explanation"])
 
-            col_controls, col_display = st.columns([1, 2])
+elif mode == "Radioactive Decay":
+    st.subheader("Radioactive Decay & Half-Life Simulator")
+    st.caption("Explore exponential decay N(t), half-life T₁/₂, and sample activity A(t) = λN(t).")
 
-            with col_controls:
-                n0 = st.number_input(
-                    "Initial Nuclei N₀",
-                    min_value=100.0,
-                    max_value=1e12,
-                    value=1e6,
-                    step=1e5,
-                    format="%.2e",
-                )
-                half_life = st.slider(
-                    "Half-Life T₁/₂ (s)",
-                    min_value=1.0,
-                    max_value=120.0,
-                    value=20.0,
-                    step=1.0,
-                )
-                t_max = st.slider(
-                    "Observation Time t_max (s)",
-                    min_value=10.0,
-                    max_value=300.0,
-                    value=100.0,
-                    step=5.0,
-                )
+    col_ctrl, col_viz = st.columns([1, 2.2])
 
-            t, n_t, activity_t, decay_constant = simulate_decay(n0, half_life, t_max)
+    with col_ctrl:
+        initial_nuclei = st.number_input(
+            "Initial Nuclei N₀",
+            min_value=100.0,
+            max_value=1e12,
+            value=1e6,
+            step=1e5,
+            format="%.2e",
+        )
+        half_life = st.slider(
+            "Half-Life T₁/₂ (s)",
+            min_value=1.0,
+            max_value=120.0,
+            value=20.0,
+            step=1.0,
+        )
+        total_time = st.slider(
+            "Observation Time t_max (s)",
+            min_value=10.0,
+            max_value=300.0,
+            value=100.0,
+            step=5.0,
+        )
 
-            with col_display:
-                m1, m2, m3 = st.columns(3)
-                m1.metric("Decay Constant λ (s⁻¹)", f"{decay_constant:.4e}")
-                m2.metric("Initial Activity A₀", f"{activity_t[0]:.4e}")
-                m3.metric("Final Nuclei N(t_max)", f"{n_t[-1]:.4e}")
+    time_grid, remaining_nuclei, sample_activity, decay_constant = simulate_decay(
+        initial_nuclei,
+        half_life,
+        total_time,
+    )
 
-                fig = plot_decay(t, n_t, activity_t, half_life)
-                st.pyplot(fig)
+    with col_viz:
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Decay Constant λ (s⁻¹)", f"{decay_constant:.4e}")
+        m2.metric("Initial Activity A₀", f"{sample_activity[0]:.4e}")
+        m3.metric("Final Nuclei N(t_max)", f"{remaining_nuclei[-1]:.4e}")
 
+        fig = plot_decay(time_grid, remaining_nuclei, sample_activity, half_life)
+        st.pyplot(fig)
 
 elif mode == "AI Physics Tutor":
     st.subheader("AI Physics Tutor")
@@ -278,6 +280,4 @@ elif mode == "AI Physics Tutor":
             with st.spinner("Generating explanation..."):
                 reply = ask_physics_tutor(user_prompt)
                 st.markdown(reply)
-        st.session_state.chat_history.append({"role": "assistant", "content": reply}
-                                            
-)
+        st.session_state.chat_history.append({"role": "assistant", "content": reply})
