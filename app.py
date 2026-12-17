@@ -49,8 +49,8 @@ mode = st.sidebar.radio(
         "Projectile Motion",
         "Waves & Oscillations",
         "Physics Challenges",
-        "AI Physics Tutor",
         "Radioactive Decay",
+        "AI Physics Tutor",
     ],
 )
 
@@ -217,6 +217,47 @@ elif mode == "Physics Challenges":
                         correct_text = prob["options"][prob["answer_index"]]
                         st.error(f"Not quite. Correct answer: {correct_text}")
                     st.info(prob["explanation"])
+    elif module == "Radioactive Decay":
+         st.header("Radioactive Decay & Half-Life Simulator")
+       st.caption("Explore exponential decay N(t), half-life T₁/₂, and sample activity A(t) = λN(t).")
+
+        col_controls, col_display = st.columns([1, 2])
+
+        with col_controls:
+          n0 = st.number_input(
+            "Initial Nuclei N₀",
+            min_value=100.0,
+            max_value=1e12,
+            value=1e6,
+            step=1e5,
+            format="%.2e",
+        )
+        half_life = st.slider(
+            "Half-Life T₁/₂ (s)",
+            min_value=1.0,
+            max_value=120.0,
+            value=20.0,
+            step=1.0,
+        )
+        t_max = st.slider(
+            "Observation Time t_max (s)",
+            min_value=10.0,
+            max_value=300.0,
+            value=100.0,
+            step=5.0,
+        )
+
+    t, n_t, activity_t, decay_constant = simulate_decay(n0, half_life, t_max)
+
+    with col_display:
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Decay Constant λ (s⁻¹)", f"{decay_constant:.4e}")
+        m2.metric("Initial Activity A₀", f"{activity_t[0]:.4e}")
+        m3.metric("Final Nuclei N(t_max)", f"{n_t[-1]:.4e}")
+
+        fig = plot_decay(t, n_t, activity_t, half_life)
+        st.pyplot(fig)
+
 
 elif mode == "AI Physics Tutor":
     st.subheader("AI Physics Tutor")
