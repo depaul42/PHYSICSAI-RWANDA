@@ -50,6 +50,7 @@ mode = st.sidebar.radio(
         "Waves & Oscillations",
         "Physics Challenges",
         "AI Physics Tutor",
+        "Radioactive Decay",
     ],
 )
 
