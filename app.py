@@ -218,7 +218,7 @@ elif mode == "Physics Challenges":
                         st.error(f"Not quite. Correct answer: {correct_text}")
                     st.info(prob["explanation"])  
                     
-       elif mode == "Radioactive Decay":
+elif mode == "Radioactive Decay":
          st.header("Radioactive Decay & Half-Life Simulator")
        st.caption("Explore exponential decay N(t), half-life T₁/₂, and sample activity A(t) = λN(t).")
 
