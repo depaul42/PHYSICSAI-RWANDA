@@ -4,7 +4,7 @@ Interactive physics simulations, symbolic calculus (`SymPy`), and AI-guided conc
 
 **Live App:** [Open PhysicsAI Rwanda on Streamlit](https://physicsai-rwanda-lf8s75ykhh2ompxlwmu8yu.streamlit.app)  
 **Feedback Form:** [Share Feedback or Report a Bug](https://forms.gle/gSorPAcufUjunbSU6)  
-**Pilot Responses:** [View Read-Only Feedback Sheet](YOUR_VIEW_ONLY_SHEET_LINK)
+**Pilot Responses:** [View Read-Only Feedback Sheet](https://docs.google.com/spreadsheets/d/1C1ua_V-gQsEC7dkYpk5KyGEzO1_jHdCTFu1ih6UMFyA/edit?usp=sharing)
 
 ---
 
