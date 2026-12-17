@@ -1,6 +1,6 @@
 # PhysicsAI Rwanda
 
-Interactive physics simulations, symbolic calculus (`SymPy`), and AI-guided conceptual challenges built for Senior 6 MPC and STEM Olympiad learners.
+Interactive physics simulations, symbolic calculus (`SymPy`), and AI-guided conceptual challenges built for students and STEM Olympiad learners.
 
 **Live App:** [Open PhysicsAI Rwanda on Streamlit](https://physicsai-rwanda-lf8s75ykhh2ompxlwmu8yu.streamlit.app)  
 **Feedback Form:** [Share Feedback or Report a Bug](https://forms.gle/gSorPAcufUjunbSU6)  
