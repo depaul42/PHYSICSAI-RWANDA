@@ -4,6 +4,8 @@ from dotenv import load_dotenv
 import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
+from physics_engine.nuclear_decay import simulate_decay, plot_decay
+
 
 from ai_tutor import ask_physics_tutor
 from physics_engine import (
