@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+import random
+
 from dotenv import load_dotenv
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,6 +32,8 @@ if "attempted" not in st.session_state:
     st.session_state.attempted = set()
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
+if "ai_challenge" not in st.session_state:
+    st.session_state.ai_challenge = None
 
 
 @st.cache_data
@@ -62,9 +66,22 @@ if mode == "Projectile Motion":
         v0 = st.slider("Initial Velocity v₀ (m/s)", 5.0, 100.0, 30.0, 1.0)
         angle = st.slider("Launch Angle θ (degrees)", 5.0, 85.0, 45.0, 1.0)
         y0 = st.slider("Initial Height y₀ (m)", 0.0, 50.0, 0.0, 1.0)
-        g = st.number_input("Gravitational Acceleration g (m/s²)", min_value=1.0, max_value=25.0, value=9.81, step=0.01)
+        g = st.number_input(
+            "Gravitational Acceleration g (m/s²)",
+            min_value=1.0,
+            max_value=25.0,
+            value=9.81,
+            step=0.01,
+        )
         include_drag = st.checkbox("Include Air Drag (RK4)", value=True)
-        mass = st.slider("Projectile Mass (kg)", 0.02, 5.0, 0.145, 0.01, disabled=not include_drag)
+        mass = st.slider(
+            "Projectile Mass (kg)",
+            0.02,
+            5.0,
+            0.145,
+            0.01,
+            disabled=not include_drag,
+        )
 
     ideal = simulate_ideal_projectile(v0, angle, y0, g)
     drag = simulate_drag_projectile(v0, angle, y0, g, mass=mass) if include_drag else None
@@ -140,7 +157,10 @@ if mode == "Projectile Motion":
 
 elif mode == "Waves & Oscillations":
     st.subheader("Waves & Oscillations Simulator")
-    wave_mode = st.selectbox("Select Wave Phenomenon", ["Damped Harmonic Oscillator", "Wave Superposition & Beats"])
+    wave_mode = st.selectbox(
+        "Select Wave Phenomenon",
+        ["Damped Harmonic Oscillator", "Wave Superposition & Beats"],
+    )
 
     if wave_mode == "Damped Harmonic Oscillator":
         c1, c2 = st.columns([1, 2.2])
@@ -189,6 +209,49 @@ elif mode == "Physics Challenges":
     problems = load_problems()
 
     st.metric("Score", f"{st.session_state.score} / {len(problems)}")
+
+    with st.container(border=True):
+        st.markdown("### Dynamic AI Concept Challenge")
+        st.caption(
+            "Generate a fresh conceptual physics question on demand—focused on intuition, "
+            "limiting cases, and physical reasoning rather than routine calculations."
+        )
+
+        topics = [
+            "Projectile Motion with and without air drag",
+            "Damped harmonic oscillations and resonance",
+            "Wave superposition, interference, and beats",
+            "Radioactive decay, half-life, and activity",
+            "Symbolic calculus and rates of change in kinematics",
+        ]
+        angles = [
+            "physical intuition and limiting cases (no calculations)",
+            "how a graph shifts when a parameter changes",
+            "comparing two physical scenarios qualitatively",
+            "identifying why a common misconception is wrong",
+        ]
+
+        if st.button("Generate New Concept Question", key="btn_gen_concept"):
+            chosen_topic = random.choice(topics)
+            chosen_angle = random.choice(angles)
+            gen_prompt = (
+                f"Generate ONE original conceptual multiple-choice physics question on '{chosen_topic}' "
+                f"for a Senior 6 MPC / Olympiad student focusing on {chosen_angle}. "
+                f"Do NOT rely on numerical plug-and-chug calculations. "
+                f"Present the question and options A–D first, and put the answer and concise conceptual "
+                f"explanation inside a spoiler or clearly separated below so the student can think first."
+            )
+            with st.spinner("Generating a new concept question..."):
+                st.session_state.ai_challenge = {
+                    "topic": chosen_topic,
+                    "content": ask_physics_tutor(gen_prompt),
+                }
+
+        if st.session_state.ai_challenge:
+            st.markdown(f"**Topic:** {st.session_state.ai_challenge['topic']}")
+            st.markdown(st.session_state.ai_challenge["content"])
+
+    st.divider()
 
     for prob in problems:
         with st.container(border=True):
