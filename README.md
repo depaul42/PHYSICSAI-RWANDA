@@ -1,29 +1,32 @@
 # PhysicsAI Rwanda
 
-An interactive physics learning, symbolic mathematics, and AI tutoring web platform designed for secondary school students and Physics Olympiad learners.
+Interactive physics simulations, symbolic calculus (`SymPy`), and AI-guided conceptual challenges built for Senior 6 MPC and STEM Olympiad learners.
 
-## Features
-1. **Projectile Motion Simulator**: Analytical vacuum trajectories vs. 4th-order Runge-Kutta (RK4) numerical integration with quadratic air resistance.
-2. **Waves & Oscillations Simulator**: Damped harmonic motion (underdamped, critically damped, overdamped) and two-wave superposition with beat envelopes.
-3. **Radioactive decay**:spontaneous, random transformation of an unstable atomic nucleus into a more stable configuration (often a different nuclide) by emitting radiation—such as alpha ($\alpha$) particles, beta ($\beta^-$ or $\beta^+$) particles, or gamma ($\gamma$) rays.
-4. **Symbolic Calculus & Derivations (`SymPy`)**: Automatic symbolic differentiation for position, velocity, and acceleration plus a custom symbolic differentiator.
-5. **Physics Challenges**: Curated REB-aligned and Olympiad-style multiple-choice problems with instant conceptual explanations and score tracking.
-6. **AI Physics Tutor (`google-genai`)**: Context-aware Socratic physics tutor connected directly to live simulation parameters.
+**Live App:** [Open PhysicsAI Rwanda on Streamlit](https://physicsai-rwanda-lf8s75ykhh2ompxlwmu8yu.streamlit.app)  
+**Feedback Form:** [Share Feedback or Report a Bug](https://forms.gle/gSorPAcufUjunbSU6)  
+**Pilot Responses:** [View Read-Only Feedback Sheet](YOUR_VIEW_ONLY_SHEET_LINK)
 
-## Quickstart
-```bash
-python -m venv venv
-# Windows: venv\Scripts\activate
-# macOS/Linux: source venv/bin/activate
+---
 
-pip install -r requirements.txt
+## Why I Built This
+Physics courses often emphasize memorizing formulas and plugging in numbers over building physical intuition. **PhysicsAI Rwanda** pairs interactive visualizations with conceptual reasoning checks so students can explore limiting cases, graph behavior, and underlying derivations firsthand.
 
-cp .env.example .env
+## Features & Modules
+- **Projectile Motion & Symbolic Calculus:** Compares ideal vacuum trajectories with quadratic air drag (`RK4` numerical integration) and computes position, velocity, and acceleration equations symbolically via `SymPy`, including a custom function differentiator.
+- **Waves & Oscillations:** Models damped harmonic oscillators and wave superposition/beats with adjustable amplitude, frequency, phase, and damping ratio.
+- **Radioactive Decay & Half-Life:** Simulates exponential decay $N(t) = N_0 e^{-\lambda t}$, decay constant $\lambda = \ln(2)/T_{1/2}$, and sample activity $A(t) = \lambda N(t)$.
+- **Physics Challenges:** Combines a curated problem bank (`data/problems.json`) with an on-demand **AI Concept Challenge** generator that randomizes topics and reasoning angles (limiting cases, graph shifts, qualitative comparisons, and misconceptions) rather than repeating routine calculations.
+- **AI Physics Tutor:** Conversational Q&A interface for step-by-step derivations and conceptual breakdowns.
 
-# Add your GEMINI_API_KEY inside .env
-
-pytest
-streamlit run app.py
-```
-## Live Demo
-Launch **PhysicsAI Rwanda** in your browser: https://physicsai-rwanda-lf8s75ykhh2ompxlwmu8yu.streamlit.app
+## Architecture
+```text
+PHYSICSAI-RWANDA/
+├── app.py                 # Streamlit UI and module routing
+├── ai_tutor/              # LLM tutor and conceptual question interface
+├── physics_engine/        # Modular simulation & SymPy calculation backends
+│   └── nuclear_decay.py   # Exponential decay, activity, and plotting logic
+├── data/
+│   └── problems.json      # Static physics challenge bank
+├── tests/                 # Unit tests for physics simulations
+├── .env.example           # Required environment variable template
+└── requirements.txt       # Python dependencies
