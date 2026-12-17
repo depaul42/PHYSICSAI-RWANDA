@@ -56,6 +56,10 @@ mode = st.sidebar.radio(
         "AI Physics Tutor",
     ],
 )
+st.sidebar.divider()
+st.sidebar.markdown(
+    "[Share Feedback or Report a Bug](https://forms.gle/pYuDrvntKx4FWXoV8)"
+)
 
 if mode == "Projectile Motion":
     st.subheader("Projectile Motion Simulator & Symbolic Calculus")
