@@ -34,5 +34,84 @@
     "options": ["2 beats/s", "4 beats/s", "884 beats/s", "442 beats/s"],
     "answer_index": 1,
     "explanation": "Beat frequency equals |f1 - f2| = |440 - 444| = 4 Hz (4 intensity maxima per second)."
+  },
+  {
+    "id": "pe-1",
+    "topic": "Photoelectric Effect",
+    "difficulty": "Foundational",
+    "question": "Monochromatic light below a metal's threshold frequency (f < f0) illuminates the surface with tripled intensity. What happens to the emitted photoelectrons?",
+    "options": [
+      "No photoelectrons are emitted regardless of intensity",
+      "Photoelectrons are emitted with three times the maximum kinetic energy",
+      "Photoelectrons are emitted with a lower stopping potential",
+      "Photoelectrons appear only after a longer exposure time"
+    ],
+    "answer_index": 0,
+    "explanation": "Each photon has energy hf < hf0, so increasing intensity only raises the photon arrival rate—not individual photon energy."
+  },
+  {
+    "id": "compton-1",
+    "topic": "Compton Effect",
+    "difficulty": "Olympiad",
+    "question": "For X-ray scattering off a nearly free electron, which angle gives the largest wavelength shift Δλ?",
+    "options": [
+      "θ = 0° (forward scattering)",
+      "θ = 45°",
+      "θ = 90°",
+      "θ = 180° (backscattering)"
+    ],
+    "answer_index": 3,
+    "explanation": "Δλ = (h / (m_e * c)) * (1 - cos θ) is maximized when cos θ = -1 (θ = 180°), giving Δλ = 2λ_C."
+  },
+  {
+    "id": "rel-1",
+    "topic": "Relativity",
+    "difficulty": "Foundational",
+    "question": "As a particle's speed approaches the speed of light (β -> 1-), how does the Lorentz factor γ behave?",
+    "options": [
+      "It approaches 0",
+      "It approaches 1",
+      "It grows without bound toward ∞",
+      "It levels off at √2"
+    ],
+    "answer_index": 2,
+    "explanation": "γ = 1 / √(1 - β²) has a vertical asymptote at β = 1, so time dilation and relativistic energy diverge as v -> c."
+  },
+  {
+    "id": "thermo-1",
+    "topic": "First Law of Thermodynamics",
+    "difficulty": "Foundational",
+    "question": "In a cyclic thermodynamic process, what is the net change in internal energy ΔU of the system?",
+    "options": [
+      "Equal to the net heat Q added",
+      "Equal to the negative of net work W done",
+      "Zero",
+      "Depends on the working gas"
+    ],
+    "answer_index": 2,
+    "explanation": "Internal energy is a state function, so returning to the initial state makes ΔU = 0 (and Q_net = W_net)."
+  },
+  {
+    "id": "wien-1",
+    "topic": "Wien's Displacement Law",
+    "difficulty": "Foundational",
+    "question": "If a blackbody's absolute temperature increases from T to 3T, how does its peak emission wavelength λ_max change?",
+    "options": [
+      "It triples to 3λ_max",
+      "It drops to λ_max / 3",
+      "It drops to λ_max / 9",
+      "It stays unchanged"
+    ],
+    "answer_index": 1,
+    "explanation": "Wien's law states λ_max * T = b is constant, so tripling T divides λ_max by 3."
+  },
+  {
+    "id": "sb-1",
+    "topic": "Stefan-Boltzmann Law",
+    "difficulty": "Olympiad",
+    "question": "Two blackbodies have the same surface area, but Body B is at 2T while Body A is at T. What is the ratio P_B / P_A of their radiated powers?",
+    "options": ["2", "4", "8", "16"],
+    "answer_index": 3,
+    "explanation": "Radiated power scales as T⁴ (matching the 16x doubling check in the Stefan-Boltzmann tab), so (2T / T)⁴ = 16."
   }
 ]
