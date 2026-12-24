@@ -1,5 +1,4 @@
 import json
-import math
 from pathlib import Path
 import random
 
@@ -17,73 +16,23 @@ from physics_engine import (
     simulate_wave_superposition,
     solve_symbolic_derivative,
 )
+from physics_engine.modern_thermodynamics import (
+    COMPTON_WAVELENGTH,
+    C_LIGHT,
+    E_CHARGE,
+    H_PLANCK,
+    K_BOLTZMANN,
+    SIGMA_SB,
+    compton_shift,
+    first_law_thermo,
+    photoelectric_metrics,
+    relativistic_factors,
+    stefan_boltzmann_power,
+    wien_peak_wavelength,
+)
 from physics_engine.nuclear_decay import plot_decay, simulate_decay
 
 load_dotenv()
-
-# SI constants (single source of truth for fallback/plotting)
-H_PLANCK = 6.62607015e-34
-C_LIGHT = 2.99792458e8
-K_BOLTZMANN = 1.380649e-23
-SIGMA_SB = 5.670374419e-8
-WIEN_B = 2.897771955e-3
-M_ELECTRON_KG = 9.1093837015e-31
-E_CHARGE = 1.602176634e-19
-COMPTON_WAVELENGTH = H_PLANCK / (M_ELECTRON_KG * C_LIGHT)
-
-try:
-    from physics_engine.modern_thermodynamics import (
-        compton_shift,
-        first_law_thermo,
-        photoelectric_metrics,
-        relativistic_factors,
-        stefan_boltzmann_power,
-        wien_peak_wavelength,
-    )
-except ImportError:
-    def photoelectric_metrics(freq_hz: float, work_function_ev: float) -> dict:
-        photon_energy_ev = (H_PLANCK * freq_hz) / E_CHARGE
-        threshold_freq_hz = (work_function_ev * E_CHARGE) / H_PLANCK
-        k_max_ev = max(0.0, photon_energy_ev - work_function_ev)
-        return {
-            "photon_energy_ev": photon_energy_ev,
-            "threshold_freq_hz": threshold_freq_hz,
-            "k_max_ev": k_max_ev,
-            "stopping_potential_v": k_max_ev,
-            "emission": photon_energy_ev > work_function_ev,
-        }
-
-    def compton_shift(wavelength_m: float, theta_deg: float) -> dict:
-        theta_rad = math.radians(theta_deg)
-        delta_lambda = COMPTON_WAVELENGTH * (1.0 - math.cos(theta_rad))
-        scattered_lambda = wavelength_m + delta_lambda
-        e_in = (H_PLANCK * C_LIGHT) / (wavelength_m * E_CHARGE)
-        e_out = (H_PLANCK * C_LIGHT) / (scattered_lambda * E_CHARGE)
-        return {
-            "delta_lambda_m": delta_lambda,
-            "scattered_lambda_m": scattered_lambda,
-            "recoil_energy_ev": max(0.0, e_in - e_out),
-        }
-
-    def relativistic_factors(beta: float) -> dict:
-        beta = min(max(beta, 0.0), 0.999)
-        gamma = 1.0 / math.sqrt(1.0 - beta**2)
-        return {
-            "gamma": gamma,
-            "time_dilation_factor": gamma,
-            "length_ratio": 1.0 / gamma,
-            "velocity_m_s": beta * C_LIGHT,
-        }
-
-    def first_law_thermo(heat_j: float, work_j: float) -> float:
-        return heat_j - work_j
-
-    def wien_peak_wavelength(temp_k: float) -> float:
-        return WIEN_B / max(temp_k, 1e-6)
-
-    def stefan_boltzmann_power(temp_k: float, area_m2: float, emissivity: float = 1.0) -> float:
-        return emissivity * SIGMA_SB * area_m2 * (temp_k**4)
-
 
 st.set_page_config(
     page_title="PhysicsAI Rwanda",
@@ -419,14 +368,14 @@ elif mode == "Photoelectric Effect":
     metrics = photoelectric_metrics(freq_thz * 1e12, work_fn_ev)
     with c2:
         m1, m2, m3 = st.columns(3)
-        m1.metric("Photon Energy hf", f"{metrics['photon_energy_ev']:.2f} eV")
-        m2.metric("Threshold f₀", f"{metrics['threshold_freq_hz'] / 1e12:.1f} THz")
+        m1.metric("Photon Energy hf", f"{metrics.photon_energy_ev:.2f} eV")
+        m2.metric("Threshold f₀", f"{metrics.threshold_freq_hz / 1e12:.1f} THz")
         m3.metric(
             "K_max / Stopping V",
-            f"{metrics['k_max_ev']:.2f} eV / {metrics['stopping_potential_v']:.2f} V",
+            f"{metrics.k_max_ev:.2f} eV / {metrics.stopping_potential_v:.2f} V",
         )
 
-        if metrics["emission"]:
+        if metrics.emission:
             st.success("Photoelectrons emitted (f > f₀).")
         else:
             st.warning("No emission (f ≤ f₀), regardless of intensity.")
@@ -435,7 +384,7 @@ elif mode == "Photoelectric Effect":
         k_vals = np.maximum(0.0, (H_PLANCK * freqs_thz * 1e12) / E_CHARGE - work_fn_ev)
         fig, ax = plt.subplots(figsize=(9, 4.2))
         ax.plot(freqs_thz, k_vals, label="K_max (eV)", linewidth=2.0)
-        ax.axvline(metrics["threshold_freq_hz"] / 1e12, linestyle="--", color="gray", label="f₀")
+        ax.axvline(metrics.threshold_freq_hz / 1e12, linestyle="--", color="gray", label="f₀")
         ax.set_xlabel("Frequency (THz)")
         ax.set_ylabel("Max Kinetic Energy (eV)")
         ax.grid(True, alpha=0.3)
@@ -454,15 +403,15 @@ elif mode == "Compton Effect":
     res = compton_shift(wl_pm * 1e-12, theta_deg)
     with c2:
         m1, m2, m3 = st.columns(3)
-        m1.metric("Δλ", f"{res['delta_lambda_m'] * 1e12:.3f} pm")
-        m2.metric("Scattered λ'", f"{res['scattered_lambda_m'] * 1e12:.3f} pm")
-        m3.metric("Electron Recoil", f"{res['recoil_energy_ev'] / 1e3:.2f} keV")
+        m1.metric("Δλ", f"{res.delta_lambda_m * 1e12:.3f} pm")
+        m2.metric("Scattered λ'", f"{res.scattered_lambda_m * 1e12:.3f} pm")
+        m3.metric("Electron Recoil", f"{res.recoil_energy_ev / 1e3:.2f} keV")
 
         angles = np.linspace(0.0, 180.0, 181)
         shifts_pm = (COMPTON_WAVELENGTH * (1.0 - np.cos(np.radians(angles)))) * 1e12
         fig, ax = plt.subplots(figsize=(9, 4.2))
         ax.plot(angles, shifts_pm, linewidth=2.0, label="Δλ(θ)")
-        ax.scatter([theta_deg], [res["delta_lambda_m"] * 1e12], zorder=5, label="Selected θ")
+        ax.scatter([theta_deg], [res.delta_lambda_m * 1e12], zorder=5, label="Selected θ")
         ax.set_xlabel("Scattering Angle θ (deg)")
         ax.set_ylabel("Wavelength Shift Δλ (pm)")
         ax.grid(True, alpha=0.3)
@@ -480,9 +429,9 @@ elif mode == "Relativity":
     factors = relativistic_factors(beta)
     with c2:
         m1, m2, m3 = st.columns(3)
-        m1.metric("Lorentz Factor γ", f"{factors['gamma']:.3f}")
-        m2.metric("Time Dilation", f"{factors['time_dilation_factor']:.3f}×")
-        m3.metric("Length Ratio L/L₀", f"{factors['length_ratio']:.3f}")
+        m1.metric("Lorentz Factor γ", f"{factors.gamma:.3f}")
+        m2.metric("Time Dilation", f"{factors.time_dilation_factor:.3f}×")
+        m3.metric("Length Ratio L/L₀", f"{factors.length_ratio:.3f}")
 
         betas = np.linspace(0.0, 0.99, 200)
         gammas = 1.0 / np.sqrt(1.0 - betas**2)
