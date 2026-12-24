@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 import random
 
@@ -19,6 +20,70 @@ from physics_engine import (
 from physics_engine.nuclear_decay import plot_decay, simulate_decay
 
 load_dotenv()
+
+# SI constants (single source of truth for fallback/plotting)
+H_PLANCK = 6.62607015e-34
+C_LIGHT = 2.99792458e8
+K_BOLTZMANN = 1.380649e-23
+SIGMA_SB = 5.670374419e-8
+WIEN_B = 2.897771955e-3
+M_ELECTRON_KG = 9.1093837015e-31
+E_CHARGE = 1.602176634e-19
+COMPTON_WAVELENGTH = H_PLANCK / (M_ELECTRON_KG * C_LIGHT)
+
+try:
+    from physics_engine.modern_thermodynamics import (
+        compton_shift,
+        first_law_thermo,
+        photoelectric_metrics,
+        relativistic_factors,
+        stefan_boltzmann_power,
+        wien_peak_wavelength,
+    )
+except ImportError:
+    def photoelectric_metrics(freq_hz: float, work_function_ev: float) -> dict:
+        photon_energy_ev = (H_PLANCK * freq_hz) / E_CHARGE
+        threshold_freq_hz = (work_function_ev * E_CHARGE) / H_PLANCK
+        k_max_ev = max(0.0, photon_energy_ev - work_function_ev)
+        return {
+            "photon_energy_ev": photon_energy_ev,
+            "threshold_freq_hz": threshold_freq_hz,
+            "k_max_ev": k_max_ev,
+            "stopping_potential_v": k_max_ev,
+            "emission": photon_energy_ev > work_function_ev,
+        }
+
+    def compton_shift(wavelength_m: float, theta_deg: float) -> dict:
+        theta_rad = math.radians(theta_deg)
+        delta_lambda = COMPTON_WAVELENGTH * (1.0 - math.cos(theta_rad))
+        scattered_lambda = wavelength_m + delta_lambda
+        e_in = (H_PLANCK * C_LIGHT) / (wavelength_m * E_CHARGE)
+        e_out = (H_PLANCK * C_LIGHT) / (scattered_lambda * E_CHARGE)
+        return {
+            "delta_lambda_m": delta_lambda,
+            "scattered_lambda_m": scattered_lambda,
+            "recoil_energy_ev": max(0.0, e_in - e_out),
+        }
+
+    def relativistic_factors(beta: float) -> dict:
+        beta = min(max(beta, 0.0), 0.999)
+        gamma = 1.0 / math.sqrt(1.0 - beta**2)
+        return {
+            "gamma": gamma,
+            "time_dilation_factor": gamma,
+            "length_ratio": 1.0 / gamma,
+            "velocity_m_s": beta * C_LIGHT,
+        }
+
+    def first_law_thermo(heat_j: float, work_j: float) -> float:
+        return heat_j - work_j
+
+    def wien_peak_wavelength(temp_k: float) -> float:
+        return WIEN_B / max(temp_k, 1e-6)
+
+    def stefan_boltzmann_power(temp_k: float, area_m2: float, emissivity: float = 1.0) -> float:
+        return emissivity * SIGMA_SB * area_m2 * (temp_k**4)
+
 
 st.set_page_config(
     page_title="PhysicsAI Rwanda",
@@ -43,6 +108,12 @@ def load_problems() -> list[dict]:
         return json.load(f)
 
 
+def show_figure(fig) -> None:
+    plt.tight_layout()
+    st.pyplot(fig, clear_figure=True)
+    plt.close(fig)
+
+
 st.title("PhysicsAI Rwanda")
 st.caption("Interactive Simulations, Symbolic Mathematics & AI-Guided Physics Learning")
 
@@ -53,6 +124,10 @@ mode = st.sidebar.radio(
         "Waves & Oscillations",
         "Physics Challenges",
         "Radioactive Decay",
+        "Photoelectric Effect",
+        "Compton Effect",
+        "Relativity",
+        "Thermodynamics & Blackbody",
         "AI Physics Tutor",
     ],
 )
@@ -126,8 +201,7 @@ if mode == "Projectile Motion":
         ax_vel.grid(True, alpha=0.3)
         ax_vel.legend()
 
-        plt.tight_layout()
-        st.pyplot(fig)
+        show_figure(fig)
 
     st.divider()
     st.markdown("### Symbolic Derivatives & Equations (`SymPy`)")
@@ -185,7 +259,7 @@ elif mode == "Waves & Oscillations":
             ax.set_ylabel("Displacement y (m)")
             ax.grid(True, alpha=0.3)
             ax.legend()
-            st.pyplot(fig)
+            show_figure(fig)
     else:
         c1, c2 = st.columns([1, 2.2])
         with c1:
@@ -206,7 +280,7 @@ elif mode == "Waves & Oscillations":
             ax.set_ylabel("Amplitude")
             ax.grid(True, alpha=0.3)
             ax.legend()
-            st.pyplot(fig)
+            show_figure(fig)
 
 elif mode == "Physics Challenges":
     st.subheader("Physics Challenges & Concept Checks")
@@ -226,6 +300,10 @@ elif mode == "Physics Challenges":
             "Damped harmonic oscillations and resonance",
             "Wave superposition, interference, and beats",
             "Radioactive decay, half-life, and activity",
+            "Photoelectric effect and threshold frequency",
+            "Compton scattering and wavelength shift",
+            "Special relativity, time dilation, and Lorentz factor",
+            "First Law of Thermodynamics, Wien's Law, and Stefan-Boltzmann Law",
             "Symbolic calculus and rates of change in kinematics",
         ]
         angles = [
@@ -327,11 +405,187 @@ elif mode == "Radioactive Decay":
         m3.metric("Final Nuclei N(t_max)", f"{remaining_nuclei[-1]:.4e}")
 
         fig = plot_decay(time_grid, remaining_nuclei, sample_activity, half_life)
-        st.pyplot(fig)
+        show_figure(fig)
+
+elif mode == "Photoelectric Effect":
+    st.subheader("Photoelectric Effect Simulator")
+    st.caption("Explore photon energy E = hf, threshold frequency f₀, stopping potential V_s, and K_max.")
+
+    c1, c2 = st.columns([1, 2.2])
+    with c1:
+        freq_thz = st.slider("Incident Frequency f (THz)", 100.0, 2000.0, 900.0, 10.0)
+        work_fn_ev = st.slider("Work Function φ (eV)", 1.0, 6.0, 2.3, 0.1)
+
+    metrics = photoelectric_metrics(freq_thz * 1e12, work_fn_ev)
+    with c2:
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Photon Energy hf", f"{metrics['photon_energy_ev']:.2f} eV")
+        m2.metric("Threshold f₀", f"{metrics['threshold_freq_hz'] / 1e12:.1f} THz")
+        m3.metric(
+            "K_max / Stopping V",
+            f"{metrics['k_max_ev']:.2f} eV / {metrics['stopping_potential_v']:.2f} V",
+        )
+
+        if metrics["emission"]:
+            st.success("Photoelectrons emitted (f > f₀).")
+        else:
+            st.warning("No emission (f ≤ f₀), regardless of intensity.")
+
+        freqs_thz = np.linspace(100.0, 2000.0, 250)
+        k_vals = np.maximum(0.0, (H_PLANCK * freqs_thz * 1e12) / E_CHARGE - work_fn_ev)
+        fig, ax = plt.subplots(figsize=(9, 4.2))
+        ax.plot(freqs_thz, k_vals, label="K_max (eV)", linewidth=2.0)
+        ax.axvline(metrics["threshold_freq_hz"] / 1e12, linestyle="--", color="gray", label="f₀")
+        ax.set_xlabel("Frequency (THz)")
+        ax.set_ylabel("Max Kinetic Energy (eV)")
+        ax.grid(True, alpha=0.3)
+        ax.legend()
+        show_figure(fig)
+
+elif mode == "Compton Effect":
+    st.subheader("Compton Scattering Simulator")
+    st.caption("Explore Δλ = (h / m_e c)(1 - cos θ) and photon energy loss to recoil electrons.")
+
+    c1, c2 = st.columns([1, 2.2])
+    with c1:
+        wl_pm = st.slider("Incident Wavelength λ (pm)", 0.5, 20.0, 2.0, 0.5)
+        theta_deg = st.slider("Scattering Angle θ (degrees)", 0.0, 180.0, 90.0, 5.0)
+
+    res = compton_shift(wl_pm * 1e-12, theta_deg)
+    with c2:
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Δλ", f"{res['delta_lambda_m'] * 1e12:.3f} pm")
+        m2.metric("Scattered λ'", f"{res['scattered_lambda_m'] * 1e12:.3f} pm")
+        m3.metric("Electron Recoil", f"{res['recoil_energy_ev'] / 1e3:.2f} keV")
+
+        angles = np.linspace(0.0, 180.0, 181)
+        shifts_pm = (COMPTON_WAVELENGTH * (1.0 - np.cos(np.radians(angles)))) * 1e12
+        fig, ax = plt.subplots(figsize=(9, 4.2))
+        ax.plot(angles, shifts_pm, linewidth=2.0, label="Δλ(θ)")
+        ax.scatter([theta_deg], [res["delta_lambda_m"] * 1e12], zorder=5, label="Selected θ")
+        ax.set_xlabel("Scattering Angle θ (deg)")
+        ax.set_ylabel("Wavelength Shift Δλ (pm)")
+        ax.grid(True, alpha=0.3)
+        ax.legend()
+        show_figure(fig)
+
+elif mode == "Relativity":
+    st.subheader("Special Relativity & Lorentz Factor")
+    st.caption("Compare Lorentz factor γ = 1 / √(1 - β²) against the low-speed approximation.")
+
+    c1, c2 = st.columns([1, 2.2])
+    with c1:
+        beta = st.slider("Speed Ratio β = v/c", 0.0, 0.99, 0.6, 0.01)
+
+    factors = relativistic_factors(beta)
+    with c2:
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Lorentz Factor γ", f"{factors['gamma']:.3f}")
+        m2.metric("Time Dilation", f"{factors['time_dilation_factor']:.3f}×")
+        m3.metric("Length Ratio L/L₀", f"{factors['length_ratio']:.3f}")
+
+        betas = np.linspace(0.0, 0.99, 200)
+        gammas = 1.0 / np.sqrt(1.0 - betas**2)
+        approx_gammas = 1.0 + 0.5 * betas**2
+        fig, ax = plt.subplots(figsize=(9, 4.2))
+        ax.plot(betas, gammas, linewidth=2.0, label="Exact γ")
+        ax.plot(betas, approx_gammas, "--", label="1 + 0.5β²")
+        ax.set_xlabel("β = v/c")
+        ax.set_ylabel("γ")
+        ax.set_ylim(0.8, min(12.0, max(gammas) * 1.05))
+        ax.grid(True, alpha=0.3)
+        ax.legend()
+        show_figure(fig)
+
+elif mode == "Thermodynamics & Blackbody":
+    st.subheader("Thermodynamics, Wien's Law & Stefan-Boltzmann Law")
+
+    tab_first, tab_wien, tab_sb = st.tabs(
+        ["First Law", "Wien's Displacement Law", "Stefan-Boltzmann Law"]
+    )
+
+    with tab_first:
+        q_j = st.number_input("Heat Added Q (J)", value=500.0, step=50.0)
+        w_j = st.number_input("Work Done by System W (J)", value=200.0, step=50.0)
+        delta_u = first_law_thermo(q_j, w_j)
+        st.metric("Internal Energy Change ΔU = Q - W", f"{delta_u:.2f} J")
+        st.caption("Limiting cases: ΔU = 0 (isothermal), Q = 0 (adiabatic), W = 0 (isochoric).")
+
+    with tab_wien:
+        c1, c2 = st.columns([1, 2.2])
+        with c1:
+            temp_k = st.slider("Temperature T (K)", 300.0, 15000.0, 5778.0, 50.0)
+            peak_m = wien_peak_wavelength(temp_k)
+            st.metric("Peak Wavelength λ_max", f"{peak_m * 1e9:.1f} nm")
+            st.caption(
+                "Wien's law: λ_max · T = b (~2.898×10⁻³ m·K). "
+                "Hotter bodies peak at shorter wavelengths."
+            )
+
+        with c2:
+            wl_m = np.linspace(1e-7, 3e-6, 400)
+            exponent = np.clip(
+                (H_PLANCK * C_LIGHT) / (wl_m * K_BOLTZMANN * temp_k),
+                0.0,
+                700.0,
+            )
+            denom = np.expm1(exponent)
+            radiance = np.where(
+                denom > 0,
+                (2.0 * H_PLANCK * C_LIGHT**2) / (wl_m**5 * denom),
+                0.0,
+            )
+            max_rad = np.max(radiance)
+            radiance_norm = radiance / max_rad if max_rad > 0 else radiance
+
+            fig, ax = plt.subplots(figsize=(9, 4.2))
+            ax.plot(wl_m * 1e9, radiance_norm, linewidth=2.0, label=f"T = {temp_k:.0f} K")
+            ax.axvline(
+                peak_m * 1e9,
+                linestyle="--",
+                color="gray",
+                label=f"λ_max = {peak_m * 1e9:.0f} nm",
+            )
+            ax.set_xlabel("Wavelength λ (nm)")
+            ax.set_ylabel("Normalized Spectral Radiance")
+            ax.set_xlim(100, 3000)
+            ax.grid(True, alpha=0.3)
+            ax.legend()
+            show_figure(fig)
+
+    with tab_sb:
+        c1, c2 = st.columns([1, 2.2])
+        with c1:
+            t_sb = st.slider("Temperature T (K)", 300.0, 10000.0, 3000.0, 100.0, key="sb_t")
+            area = st.slider("Surface Area A (m²)", 0.1, 10.0, 1.0, 0.1)
+            eps = st.slider("Emissivity ε", 0.05, 1.0, 1.0, 0.05)
+
+            power_w = stefan_boltzmann_power(t_sb, area, eps)
+            power_2t = stefan_boltzmann_power(2.0 * t_sb, area, eps)
+            st.metric("Radiated Power P", f"{power_w:.3e} W")
+            st.caption(f"Doubling T to {2 * t_sb:.0f} K yields P(2T) = {power_2t:.3e} W (16× increase).")
+
+        with c2:
+            t_grid = np.linspace(300.0, 10000.0, 250)
+            p_grid = eps * SIGMA_SB * area * (t_grid**4)
+
+            fig, ax = plt.subplots(figsize=(9, 4.2))
+            ax.plot(t_grid, p_grid, linewidth=2.0, label="P(T) = εσAT⁴")
+            ax.scatter([t_sb], [power_w], zorder=5, label="Current T")
+            if 2.0 * t_sb <= 10000.0:
+                ax.scatter([2.0 * t_sb], [power_2t], zorder=5, label="2T (16× power)")
+            ax.set_xlabel("Temperature T (K)")
+            ax.set_ylabel("Radiated Power P (W)")
+            ax.grid(True, alpha=0.3)
+            ax.legend()
+            show_figure(fig)
 
 elif mode == "AI Physics Tutor":
     st.subheader("AI Physics Tutor")
-    st.write("Ask conceptual questions, request step-by-step problem breakdowns, or explore Olympiad reasoning.")
+    st.write(
+        "Ask conceptual questions, request step-by-step problem breakdowns, "
+        "or explore Olympiad reasoning."
+    )
 
     for msg in st.session_state.chat_history:
         with st.chat_message(msg["role"]):
