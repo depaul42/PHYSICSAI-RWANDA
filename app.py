@@ -133,7 +133,7 @@ mode = st.sidebar.radio(
 )
 st.sidebar.divider()
 st.sidebar.markdown(
-    "[Share Feedback or Report a Bug](https://forms.gle/pYuDrvntKx4FWXoV8)"
+    "[Share Feedback or Report a Bug](https://forms.gle/TV3R2sDT1jHREXwG6)"
 )
 
 if mode == "Projectile Motion":
